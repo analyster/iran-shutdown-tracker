@@ -63,10 +63,10 @@ export default function LiveCounter() {
         </h1>
         <p className="text-[#888] text-sm mb-10">{tx.headerSub}</p>
 
-        {/* Counter — dir=rtl container, digits dir=ltr */}
+        {/* Counter — همیشه LTR: روز ← ساعت ← دقیقه ← ثانیه */}
         <div
           className="counter flex flex-row gap-4 sm:gap-8 justify-center"
-          dir="rtl"
+          dir="ltr"
         >
           {units.map(({ label, raw }) => (
             <div key={label} className="counter-unit flex flex-col items-center">
