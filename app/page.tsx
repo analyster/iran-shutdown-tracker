@@ -1,24 +1,20 @@
 import Header from '@/components/Header'
 import LiveCounter from '@/components/LiveCounter'
 import EconomicDamage from '@/components/EconomicDamage'
-import StatsCards from '@/components/StatsCards'
-import VpnStats from '@/components/VpnStats'
+import JobsCard from '@/components/JobsCard'
 import ShutdownHistory from '@/components/ShutdownHistory'
 import Sources from '@/components/Sources'
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#0f0f0f]">
       <Header />
-
-      <main className="py-4">
+      <main className="pb-4">
         <LiveCounter />
         <EconomicDamage />
-        <StatsCards />
-        <VpnStats />
+        <JobsCard />
         <ShutdownHistory />
       </main>
-
       <Sources />
     </div>
   )

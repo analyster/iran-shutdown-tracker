@@ -19,96 +19,71 @@ export default function ShutdownHistory() {
     return () => clearInterval(id)
   }, [])
 
-  const total2026 = 480 + ongoingHours
+  // محاسبه ساعات واقعی برای هر رویداد
+  const events = SHUTDOWN_HISTORY.map((e) => ({
+    ...e,
+    resolvedHours: e.ongoing ? ongoingHours : (e.hours ?? 0),
+  }))
+
+  // max برای نسبت bar ها
+  const maxHours = Math.max(...events.map((e) => e.resolvedHours))
 
   return (
-    <section className="px-6 py-6">
-      <div className="max-w-4xl mx-auto">
-        <h2 className="text-[#6b7280] text-xs tracking-widest uppercase num mb-4">
-          {tx.historyTitle}
-        </h2>
+    <section className="px-6 py-4">
+      <div className="max-w-3xl mx-auto">
+        <div className="bg-[#1a1a1a] border border-[#2e2e2e] rounded-xl p-6">
+          <div className="text-[#888] text-xs tracking-wide mb-6">{tx.historyTitle}</div>
 
-        <div className="card-neutral rounded-lg overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-[#1f1f1f]">
-                {[tx.year, tx.event, tx.duration, tx.coverage, tx.source].map((h) => (
-                  <th key={h} className="text-[#6b7280] text-xs font-normal py-3 px-4 text-start">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {SHUTDOWN_HISTORY.map((year) =>
-                year.events.map((event, idx) => {
-                  const hours = event.ongoing ? ongoingHours : event.hours
-                  const isOngoing = !!event.ongoing
+          <div className="space-y-5">
+            {events.map((event, i) => {
+              const widthPct = Math.max(2, (event.resolvedHours / maxHours) * 100)
+              const isOngoing = !!event.ongoing
+              const barColor = isOngoing ? '#ff4545' : i === 0 ? '#444' : '#666'
 
-                  return (
-                    <tr
-                      key={`${year.yearFa}-${idx}`}
-                      className={`border-b border-[#1f1f1f] last:border-0 ${
-                        isOngoing ? 'bg-[rgba(230,57,70,0.04)]' : 'hover:bg-[#161616]'
-                      } transition-colors`}
-                    >
-                      <td className="py-3 px-4">
-                        <div className="num text-[#f0f0f0] font-semibold">
-                          {lang === 'fa' ? year.yearFa : year.yearEn}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="text-[#f0f0f0] text-xs">
-                          {lang === 'fa' ? event.name.fa : event.name.en}
-                        </div>
-                        {isOngoing && (
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <span className="live-dot scale-75" />
-                            <span className="text-[#e63946] text-xs num">{tx.ongoing}</span>
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className={`num font-bold ${isOngoing ? 'text-[#e63946]' : 'text-[#f0f0f0]'}`}>
-                          {hours != null ? (
-                            <>
-                              {hours.toLocaleString()}
-                              <span className="text-[#6b7280] text-xs font-normal ms-1">{tx.hours}</span>
-                            </>
-                          ) : '—'}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className={`num text-xs font-semibold ${
-                          event.coverage >= 97 ? 'text-[#e63946]' : 'text-[#f4a261]'
-                        }`}>
-                          {event.coverage}%
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="text-[#6b7280] text-xs">{event.source}</span>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
+              return (
+                <div key={i}>
+                  {/* Label row */}
+                  <div className="flex items-baseline justify-between mb-2 gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {isOngoing && <span className="live-dot shrink-0" />}
+                      <span className="text-[#c0c0c0] text-xs truncate">
+                        {lang === 'fa' ? event.label.fa : event.label.en}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className="num font-bold text-sm"
+                        style={{ color: isOngoing ? '#ff4545' : '#c0c0c0' }}
+                        dir="ltr"
+                      >
+                        {event.resolvedHours.toLocaleString()}
+                      </span>
+                      <span className="text-[#555] text-xs">{tx.historyHours}</span>
+                      {isOngoing && (
+                        <span className="text-[#ff4545] text-xs">{tx.ongoingLabel}</span>
+                      )}
+                    </div>
+                  </div>
 
-              {/* Total row */}
-              <tr className="border-t-2 border-[#1f1f1f] bg-[#0d0d0d]">
-                <td className="py-3 px-4" colSpan={2}>
-                  <span className="text-[#6b7280] text-xs">
-                    {tx.totalYear} 1405 / 2026
-                  </span>
-                </td>
-                <td className="py-3 px-4" colSpan={3}>
-                  <span className="num text-[#e63946] font-bold">
-                    {total2026.toLocaleString()}+
-                  </span>
-                  <span className="text-[#6b7280] text-xs ms-1">{tx.hours}</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                  {/* Bar */}
+                  <div className="h-2 bg-[#222] rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-1000"
+                      style={{ width: `${widthPct}%`, background: barColor }}
+                    />
+                  </div>
+
+                  {/* Source */}
+                  <div className="flex justify-between mt-1">
+                    <span className="num text-[#444] text-xs">
+                      {lang === 'fa' ? event.yearFa : event.yearEn}
+                    </span>
+                    <span className="text-[#444] text-xs">{event.source}</span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

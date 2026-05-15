@@ -10,22 +10,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: '#0a0a0a',
-        surface: '#111111',
-        border: '#1f1f1f',
-        foreground: '#f0f0f0',
-        muted: '#6b7280',
-        danger: '#e63946',
-        amber: '#f4a261',
-        green: '#2d9e5f',
+        bg: '#0f0f0f',
+        card: '#1a1a1a',
+        highlight: '#222222',
+        primary: '#f5f5f5',
+        secondary: '#c0c0c0',
+        muted: '#888888',
+        border: '#2e2e2e',
+        red: '#ff4545',
+        amber: '#ffb347',
+        blue: '#5ba3ff',
       },
       fontFamily: {
+        sans: ['YekanBakh', 'Vazirmatn', 'sans-serif'],
         mono: ['IBM Plex Mono', 'monospace'],
-        sans: ['Vazirmatn', 'Inter', 'sans-serif'],
-      },
-      animation: {
-        pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'count-up': 'countUp 0.3s ease-out',
       },
     },
   },

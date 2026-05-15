@@ -5,7 +5,7 @@ import { useLang } from '@/context/LanguageContext'
 import { t } from '@/lib/translations'
 import { SHUTDOWN_START } from '@/lib/data'
 
-interface TimeElapsed {
+interface Elapsed {
   days: number
   hours: number
   minutes: number
@@ -13,15 +13,16 @@ interface TimeElapsed {
   totalHours: number
 }
 
-function getElapsed(): TimeElapsed {
+function getElapsed(): Elapsed {
   const diff = Date.now() - SHUTDOWN_START.getTime()
-  const totalSeconds = Math.floor(diff / 1000)
-  const days = Math.floor(totalSeconds / 86400)
-  const hours = Math.floor((totalSeconds % 86400) / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-  const totalHours = Math.floor(totalSeconds / 3600)
-  return { days, hours, minutes, seconds, totalHours }
+  const s = Math.floor(diff / 1000)
+  return {
+    days: Math.floor(s / 86400),
+    hours: Math.floor((s % 86400) / 3600),
+    minutes: Math.floor((s % 3600) / 60),
+    seconds: s % 60,
+    totalHours: Math.floor(s / 3600),
+  }
 }
 
 function pad(n: number) {
@@ -31,7 +32,7 @@ function pad(n: number) {
 export default function LiveCounter() {
   const { lang } = useLang()
   const tx = t[lang]
-  const [elapsed, setElapsed] = useState<TimeElapsed>(getElapsed())
+  const [elapsed, setElapsed] = useState<Elapsed>(getElapsed())
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -41,47 +42,49 @@ export default function LiveCounter() {
   }, [])
 
   const units = [
-    { label: tx.days, value: elapsed.days, big: true },
-    { label: tx.hours, value: elapsed.hours, big: false },
-    { label: tx.minutes, value: elapsed.minutes, big: false },
-    { label: tx.seconds, value: elapsed.seconds, big: false },
+    { label: tx.days, value: elapsed.days, raw: elapsed.days },
+    { label: tx.hours, value: elapsed.hours, raw: pad(elapsed.hours) },
+    { label: tx.minutes, value: elapsed.minutes, raw: pad(elapsed.minutes) },
+    { label: tx.seconds, value: elapsed.seconds, raw: pad(elapsed.seconds) },
   ]
 
   return (
-    <section className="py-12 px-6">
-      <div className="max-w-4xl mx-auto">
-        {/* Section label */}
-        <div className="flex items-center gap-2 mb-2">
-          <span className="live-dot" />
-          <span className="num text-xs tracking-widest uppercase text-[#e63946] font-semibold">
+    <section className="pt-12 pb-8 px-6 text-center">
+      <div className="max-w-3xl mx-auto">
+        {/* Title */}
+        <div className="mb-1">
+          <span className="inline-flex items-center gap-2 text-[#888] text-xs tracking-widest uppercase num mb-3">
+            <span className="live-dot" />
             {tx.live}
           </span>
         </div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#f5f5f5] mb-1">
+          {tx.headerTitle}
+        </h1>
+        <p className="text-[#888] text-sm mb-10">{tx.headerSub}</p>
 
-        <h2 className="text-[#6b7280] text-sm mb-8">
-          {tx.currentShutdown} — {tx.shutdownSince}
-        </h2>
-
-        {/* Main counter */}
-        <div className="grid grid-cols-4 gap-3 sm:gap-6">
-          {units.map(({ label, value, big }) => (
-            <div key={label} className="card-danger rounded-lg p-4 sm:p-6 text-center">
-              <div
-                className={`num font-bold text-[#e63946] live-glow tabular-nums ${
-                  big ? 'text-5xl sm:text-7xl' : 'text-3xl sm:text-5xl'
-                } ${!mounted ? 'opacity-0' : 'opacity-100 transition-opacity'}`}
+        {/* Counter — dir=rtl container, digits dir=ltr */}
+        <div
+          className="counter flex flex-row gap-4 sm:gap-8 justify-center"
+          dir="rtl"
+        >
+          {units.map(({ label, raw }) => (
+            <div key={label} className="counter-unit flex flex-col items-center">
+              <span
+                className="counter-digit text-5xl sm:text-7xl"
+                dir="ltr"
+                suppressHydrationWarning
               >
-                {big ? elapsed.days : pad(value)}
-              </div>
-              <div className="text-[#6b7280] text-xs mt-2 tracking-wide">{label}</div>
+                {mounted ? raw : '—'}
+              </span>
+              <span className="text-[#888] text-xs sm:text-sm mt-2">{label}</span>
             </div>
           ))}
         </div>
 
-        {/* Total hours */}
         {mounted && (
-          <p className="mt-4 text-center text-[#6b7280] text-xs num">
-            = {elapsed.totalHours.toLocaleString()} {tx.hours}
+          <p className="mt-6 text-[#555] text-xs num" dir="ltr">
+            = {elapsed.totalHours.toLocaleString()} hours total
           </p>
         )}
       </div>

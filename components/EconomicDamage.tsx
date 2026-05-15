@@ -3,17 +3,24 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '@/context/LanguageContext'
 import { t } from '@/lib/translations'
-import { SHUTDOWN_START, LOSS_PER_SECOND_USD, ECONOMIC_STATS } from '@/lib/data'
+import { SHUTDOWN_START, LOSS_PER_SECOND_USD, JANUARY_SHUTDOWN_HOURS, LOSS_PER_HOUR_USD, ECONOMIC_STATS } from '@/lib/data'
 
-function calcDamage() {
+// ژانویه هم در محاسبه لحاظ می‌شه
+const JANUARY_BASE_USD = JANUARY_SHUTDOWN_HOURS * LOSS_PER_HOUR_USD
+
+function calcDamage(): number {
   const secondsElapsed = (Date.now() - SHUTDOWN_START.getTime()) / 1000
-  return Math.floor(secondsElapsed * LOSS_PER_SECOND_USD)
+  return JANUARY_BASE_USD + secondsElapsed * LOSS_PER_SECOND_USD
 }
 
-function formatUSD(n: number) {
-  if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(2)}B`
+function calcGdpPercent(damage: number): string {
+  return ((damage / ECONOMIC_STATS.gdpIran2026_USD) * 100).toFixed(2)
+}
+
+function formatUSD(n: number): string {
+  if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(3)}B`
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`
-  return `$${n.toLocaleString()}`
+  return `$${Math.floor(n).toLocaleString()}`
 }
 
 export default function EconomicDamage() {
@@ -28,37 +35,45 @@ export default function EconomicDamage() {
     return () => clearInterval(id)
   }, [])
 
-  const perSecond = LOSS_PER_SECOND_USD.toFixed(2)
+  const gdpPct = calcGdpPercent(damage)
 
   return (
     <section className="px-6 pb-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="card-danger rounded-lg p-6 sm:p-8">
-          <div className="text-[#6b7280] text-xs tracking-widest uppercase mb-3 num">
-            {tx.economicDamage}
+      <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+        {/* Damage card */}
+        <div className="bg-[#1a1a1a] border border-[#2e2e2e] rounded-xl p-6">
+          <div className="text-[#888] text-xs tracking-wide mb-3">{tx.damageTitle}</div>
+          <div
+            className="num font-bold text-[#ffb347] tabular-nums text-4xl mb-1"
+            suppressHydrationWarning
+            dir="ltr"
+          >
+            {mounted ? formatUSD(damage) : '…'}
           </div>
-
-          <div className={`num font-bold text-[#f4a261] tabular-nums text-4xl sm:text-6xl mb-1 ${!mounted ? 'opacity-0' : ''}`}>
-            {mounted ? formatUSD(damage) : '$0.00B'}
-          </div>
-
-          <div className="text-[#6b7280] text-xs mb-6">{tx.andCounting}</div>
-
-          <div className="grid grid-cols-2 gap-4 border-t border-[#1f1f1f] pt-4">
-            <div>
-              <div className="text-[#6b7280] text-xs mb-1">{tx.lossPerSecond}</div>
-              <div className="num text-[#f4a261] font-semibold">${perSecond}</div>
-              <div className="text-[#6b7280] text-xs mt-0.5">{tx.basedOnEstimate}</div>
-            </div>
-            <div>
-              <div className="text-[#6b7280] text-xs mb-1">{tx.totalDamage}</div>
-              <div className="num text-[#f0f0f0] font-semibold">
-                $2.5B+ <span className="text-[#6b7280] text-xs font-normal">({tx.estimate})</span>
-              </div>
-              <div className="text-[#6b7280] text-xs mt-0.5">Factnameh / Donya-e Eqtesad</div>
-            </div>
+          <div className="text-[#888] text-xs mb-4">{tx.andCounting}</div>
+          <div className="border-t border-[#2e2e2e] pt-3">
+            <div className="text-[#555] text-xs leading-relaxed">{tx.damageNote}</div>
+            <div className="text-[#555] text-xs mt-1">{tx.damageSub}</div>
           </div>
         </div>
+
+        {/* GDP card */}
+        <div className="bg-[#1a1a1a] border border-[#2e2e2e] rounded-xl p-6">
+          <div className="text-[#888] text-xs tracking-wide mb-3">{tx.gdpTitle}</div>
+          <div
+            className="num font-bold text-[#ffb347] tabular-nums text-4xl mb-1"
+            suppressHydrationWarning
+            dir="ltr"
+          >
+            {mounted ? `${gdpPct}%` : '…'}
+          </div>
+          <div className="text-[#888] text-xs mb-4">{tx.gdpSub}</div>
+          <div className="border-t border-[#2e2e2e] pt-3">
+            <div className="text-[#555] text-xs">{tx.gdpBase}</div>
+          </div>
+        </div>
+
       </div>
     </section>
   )
