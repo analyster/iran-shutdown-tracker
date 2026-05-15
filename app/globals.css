@@ -2,24 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Yekan Bakh — self-hosted. فایل‌های فونت را از:
-   https://github.com/font-store/YekanBakh
-   دانلود کرده و در /public/fonts/ قرار دهید */
+/* Yekan — از GitHub DediData */
 @font-face {
-  font-family: 'YekanBakh';
-  src: url('/fonts/YekanBakh-Regular.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Yekan';
+  src: url('https://raw.githubusercontent.com/DediData/Yekan-Font/master/Yekan.woff2') format('woff2'),
+       url('https://raw.githubusercontent.com/DediData/Yekan-Font/master/Yekan.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
   font-display: swap;
-}
-@font-face {
-  font-family: 'YekanBakh';
-  src: url('/fonts/YekanBakh-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
+  text-rendering: optimizeLegibility;
 }
 
-/* Fallback از Google Fonts تا فونت self-hosted آپلود شود */
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap');
 
 :root {
   --bg-primary:    #0f0f0f;
@@ -41,14 +35,14 @@ html { scroll-behavior: smooth; }
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: 'YekanBakh', 'Vazirmatn', sans-serif;
+  font-family: 'Yekan', sans-serif;
   min-height: 100vh;
   line-height: 1.9;
   letter-spacing: 0;
 }
 
 [dir='ltr'] body {
-  font-family: 'IBM Plex Mono', 'YekanBakh', monospace;
+  font-family: 'IBM Plex Mono', 'Yekan', monospace;
   line-height: 1.6;
 }
 

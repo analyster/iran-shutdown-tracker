@@ -22,7 +22,7 @@ const config: Config = {
         blue: '#5ba3ff',
       },
       fontFamily: {
-        sans: ['YekanBakh', 'Vazirmatn', 'sans-serif'],
+        sans: ['Yekan', 'sans-serif'],
         mono: ['IBM Plex Mono', 'monospace'],
       },
     },
