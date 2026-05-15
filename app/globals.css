@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&family=Vazirmatn:wght@300;400;600;700&display=swap');
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --border: #1f1f1f;
+  --text: #f0f0f0;
+  --muted: #6b7280;
+  --danger: #e63946;
+  --amber: #f4a261;
+  --green: #2d9e5f;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Vazirmatn', 'IBM Plex Mono', monospace;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+[dir='ltr'] body {
+  font-family: 'IBM Plex Mono', 'Vazirmatn', monospace;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+/* Number display */
+.num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Glow effect for live counter */
+.live-glow {
+  text-shadow: 0 0 20px rgba(230, 57, 70, 0.4);
+}
+
+/* Ticker animation */
+@keyframes ticker {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+.ticker {
+  animation: ticker 1s ease-in-out infinite alternate;
+}
+
+/* Card border gradient */
+.card-danger {
+  border: 1px solid rgba(230, 57, 70, 0.3);
+  background: linear-gradient(135deg, rgba(230, 57, 70, 0.04) 0%, transparent 100%);
+}
+
+.card-amber {
+  border: 1px solid rgba(244, 162, 97, 0.3);
+  background: linear-gradient(135deg, rgba(244, 162, 97, 0.04) 0%, transparent 100%);
+}
+
+.card-neutral {
+  border: 1px solid #1f1f1f;
+  background: #111111;
+}
+
+/* Live dot */
+@keyframes liveDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #e63946;
+  border-radius: 50%;
+  animation: liveDot 1.5s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(230, 57, 70, 0.8);
+}
