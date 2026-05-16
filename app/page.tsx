@@ -3,6 +3,7 @@ import LiveCounter from '@/components/LiveCounter'
 import EconomicDamage from '@/components/EconomicDamage'
 import JobsCard from '@/components/JobsCard'
 import ShutdownHistory from '@/components/ShutdownHistory'
+import NewsFeed from '@/components/NewsFeed'
 import Sources from '@/components/Sources'
 
 export default function Home() {
@@ -14,6 +15,7 @@ export default function Home() {
         <EconomicDamage />
         <JobsCard />
         <ShutdownHistory />
+        <NewsFeed />
       </main>
       <Sources />
     </div>
